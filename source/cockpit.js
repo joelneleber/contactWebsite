@@ -1,4 +1,4 @@
-import {views,viewPose,cameraPath,parentView} from './cockpit-views.js';
+import {views,viewPose,cameraPath,benchRoute,routePath,parentView} from './cockpit-views.js';
 import {contactCard} from './cockpit-contact.js';
 import {monitorBoot} from './cockpit-monitor-boot.js';
 import html2canvas from './vendor/html2canvas.esm.js';
@@ -229,7 +229,7 @@ function go(view,{preserveHash=false}={}){
  if(!state.ready){$('#loading').hidden=false;return;}
  hideLoader();const dest=destination(view);state.transitioning=true;
  const startLook=camera.position.clone().add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(Math.max(.1,camera.position.distanceTo(look))));
- transition={fromScreen:previousView==='computer',elapsed:0,last:performance.now(),fromFov:oldFov,toFov:newFov,fromOffset:oldOffset,toOffset:newOffset,fromOffsetY:oldOffsetY,toOffsetY:camera.userData.offY||0,fromQ:oldQ,start:performance.now(),from:camera.position.clone(),look:startLook,to:dest.p,target:dest.t};
+ transition={fromScreen:previousView==='computer',elapsed:0,last:performance.now(),fromFov:oldFov,toFov:newFov,fromOffset:oldOffset,toOffset:newOffset,fromOffsetY:oldOffsetY,toOffsetY:camera.userData.offY||0,fromQ:oldQ,start:performance.now(),from:camera.position.clone(),look:startLook,to:dest.p,target:dest.t,route:benchRoute(previousView,view,innerWidth,innerHeight)};
  if(state.motion){camera.fov=oldFov;camera.setViewOffset(innerWidth,innerHeight,oldOffset,camera.userData.offY||0,innerWidth,innerHeight);camera.updateProjectionMatrix();}if(!state.motion){camera.position.copy(dest.p);look.copy(dest.t);baseLook.copy(dest.t);camera.lookAt(look);transition=null;arrive();}
  requestFrame();
 }
@@ -279,8 +279,8 @@ function render(t){
  // Nothing draws until setup has finished and the GPU programs are ready (see initRoom).
  frame=0;if(!renderer||!scene||!camera||!state.ready||revealing||document.hidden||(state.view==='computer'&&!transition&&document.body.classList.contains('desktop-full')))return;
  if(transition){
-  transition.elapsed=Math.max(0,t-transition.start);const k=state.motion?Math.min(transition.elapsed/2100,1):1;
-  const pose=cameraPath(transition.from.toArray(),transition.look.toArray(),transition.to.toArray(),transition.target.toArray(),k),e=pose.e;
+  transition.elapsed=Math.max(0,t-transition.start);const k=state.motion?Math.min(transition.elapsed/(transition.route?2600:2100),1):1;
+  const ends=[transition.from.toArray(),transition.look.toArray(),transition.to.toArray(),transition.target.toArray()],pose=transition.route?routePath(ends[0],ends[1],transition.route,ends[2],ends[3],k):cameraPath(...ends,k),e=pose.e;
   camera.position.fromArray(pose.p);look.fromArray(pose.t);baseLook.copy(look);camera.up.set(0,1,0);camera.lookAt(look);
   camera.fov=THREE.MathUtils.lerp(transition.fromFov,transition.toFov,e);camera.setViewOffset(innerWidth,innerHeight,THREE.MathUtils.lerp(transition.fromOffset,transition.toOffset,e),THREE.MathUtils.lerp(transition.fromOffsetY,transition.toOffsetY,e),innerWidth,innerHeight);camera.updateProjectionMatrix();
   if(state.view==='computer'||transition.fromScreen){const fit=state.view==='computer'?Math.max(0,Math.min(1,(k-.75)/.25)):1-Math.min(1,k/.25);const smooth=fit*fit*(3-2*fit);camera.projectionMatrix.elements[0]*=THREE.MathUtils.lerp(1,camera.aspect/(2.15/1.22),smooth);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();}

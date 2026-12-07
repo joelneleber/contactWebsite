@@ -71,14 +71,21 @@ const BLUEPRINT='COcCaKsCAIACANAFAAAA/wEACrsCmAGnAgC6AQD4BAAAALkBAPcEAAAEZ5gBpwI
     if(behind)rest.push(...outsidePolygon(pts,first[0].pts));else (pl.monitor?first:rest).push({pts,len});
    }}
   // Collapse nearby parallel bevels into a single contour in the actual viewport.
-  const kept=[],gap=Math.max(.65,Math.min(1.2,W/1300));
+  // Kept straight strokes are bucketed by direction (mod 180°); a bucket is wider than the .025 parallel
+  // tolerance, so only the neighbouring buckets can hold a match. Same result as comparing every pair,
+  // without the ~200 ms main-thread stall the all-pairs scan cost on the detailed sketches.
+  const kept=[],gap=Math.max(.65,Math.min(1.2,W/1300)),NB=125,buckets=Array.from({length:NB},()=>[]);
+  const bucketOf=(dx,dy)=>{let a=Math.atan2(dy,dx);if(a<0)a+=Math.PI;return Math.min(NB-1,Math.floor(a/(Math.PI/NB)));};
   for(const line of [...first,...rest].sort((a,b)=>b.len-a.len)){
    const [ax,ay,bx,by]=line.pts;if(line.len<1.0||Math.max(...line.pts.filter((_,i)=>i%2===0))<0||Math.min(...line.pts.filter((_,i)=>i%2===0))>W||Math.max(...line.pts.filter((_,i)=>i%2))<0||Math.min(...line.pts.filter((_,i)=>i%2))>H)continue;
    const dx=(bx-ax)/line.len,dy=(by-ay)/line.len;
-   const duplicate=line.pts.length===4&&kept.some(k=>{if(k.pts.length!==4)return false;const [x,y,u,v]=k.pts,l=k.len,ex=(u-x)/l,ey=(v-y)/l;if(Math.abs(dx*ey-dy*ex)>.025)return false;
+   const same=k=>{const [x,y,u,v]=k.pts,l=k.len,ex=(u-x)/l,ey=(v-y)/l;if(Math.abs(dx*ey-dy*ex)>.025)return false;
     if(Math.abs((ax-x)*ey-(ay-y)*ex)>gap||Math.abs((bx-x)*ey-(by-y)*ex)>gap)return false;
     const a=(ax-x)*ex+(ay-y)*ey,b=(bx-x)*ex+(by-y)*ey;return Math.max(0,Math.min(l,Math.max(a,b))-Math.max(0,Math.min(a,b)))>line.len*.55;
-   });if(!duplicate)kept.push(line);if(kept.length>=6500)break;
+   };
+   const straight=line.pts.length===4,b=straight?bucketOf(dx,dy):0;
+   const duplicate=straight&&(buckets[(b+NB-1)%NB].some(same)||buckets[b].some(same)||buckets[(b+1)%NB].some(same));
+   if(!duplicate){kept.push(line);if(straight)buckets[b].push(line);}if(kept.length>=6500)break;
   }
   const chosen=new Set(kept);
   for(const s of orderSketch([...first,...rest].filter(s=>chosen.has(s)),W)){s.major=s.len>W*.045;s.cost=Math.sqrt(s.len);s.start=total;screen.push(s);total+=s.cost;}monitorEnd=(first.reduce((a,s)=>a+s.len,0)+(r?2*(r.w+r.h):0))/Math.max(1,total);

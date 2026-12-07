@@ -1,6 +1,9 @@
 import {orderSketch} from './source/sketch-order.js?v=descending';
 import {outsidePolygon} from './source/sketch-occlusion.js';
 import {views,viewPose} from './source/cockpit-views.js?v=back-level';
+// Card first: let the static welcome card reach the screen before any sketch or room work runs.
+const cardFirst=document.documentElement.classList.contains('card-first');
+if(cardFirst)await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
 // One progress figure for the whole load, weighted by what each step really downloads
 // (compressed sizes): styles, project data, the 3D code, the room model, then scene setup.
 const loadSteps=[['css',.005],['data',.035],['code',.09],['room',.62],['setup',.25]];
@@ -108,7 +111,7 @@ const BLUEPRINT='COcCaKsCAIACANAFAAAA/wEACrsCmAGnAgC6AQD4BAAAALkBAPcEAAAEZ5gBpwI
  addEventListener('resize',()=>{if(loading.hidden)return;layout();draw(window.__load?.shown||0);});addEventListener('hashchange',()=>{if(loading.hidden)return;selectView();layout();draw(window.__load?.shown||0);});layout();
  let finishing=false;const pace={last:0,start:0,speed:0,prevF:0,recent:0};
  window.__loadDone=()=>{if(finishing)return;finishing=true;window.__load.finish();
-  let fading=false;const reveal=()=>{if(fading)return;fading=true;loading.dataset.completeBeforeFade=loading.dataset.sketchProgress;loading.classList.add('done');setTimeout(()=>{loading.hidden=true;sketchWorker?.terminate();loading.classList.remove('done');window.__load._resolve?.();},calm?0:280);};
+  let fading=false;const reveal=()=>{if(fading)return;fading=true;loading.dataset.completeBeforeFade=loading.dataset.sketchProgress;loading.classList.add('done');setTimeout(()=>{loading.hidden=true;sketchWorker?.terminate();loading.classList.remove('done');roomRevealed();},calm?0:280);};
   if(sketchWorker){finishDrawing=reveal;sketchWorker.postMessage({type:'finish'});setTimeout(reveal,1500);}
   else {draw(1);loading.dataset.sketchProgress='1.0000';reveal();}
  };
@@ -134,18 +137,58 @@ const BLUEPRINT='COcCaKsCAIACANAFAAAA/wEACrsCmAGnAgC6AQD4BAAAALkBAPcEAAAEZ5gBpwI
 
 // No static 3D imports. The main route opens the room; data-saving visitors get a choice first.
 const entry=document.getElementById('entry'),button=document.getElementById('enter-workshop');
-let starting=false;
+const root=document.documentElement,status=document.getElementById('entry-status'),meter=document.getElementById('entry-meter');
+const calmCard=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let starting=false,roomReady=false,meterTimer=0;
+const cardOpen=()=>root.classList.contains('card-open');
 async function startWorkshop(){
- if(starting)return;starting=true;button.disabled=true;
- document.body.classList.add('workshop-started');entry.hidden=true;
+ if(starting)return;starting=true;if(!cardFirst)button.disabled=true;root.classList.remove('card-failed');
+ document.body.classList.add('workshop-started');if(!cardOpen())entry.hidden=true;
+ if(cardOpen()&&meter&&!meterTimer)meterTimer=setInterval(()=>{meter.style.transform=`scaleX(${Math.max(.02,window.__load?.shown||0)})`;},250);
  try{
   const css=document.createElement('link');css.rel='stylesheet';css.href='cockpit.css?v=warm-20261102-complete-sketch';document.head.append(css);
   await new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;});window.__load?.set('css',1);
   {const list=['projects.js','portfolio-stories.js?v=8','deep-case-data.js?v=20'];let done=0;for(const src of list){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);});window.__load?.set('data',++done/list.length);}}
   await import('./cockpit.bundle.js?v=warm-20261102-complete-sketch');window.__load?.set('code',1);
- }catch(error){document.documentElement.classList.remove('autostart');document.body.classList.remove('workshop-started');entry.hidden=false;document.getElementById('entry-note').textContent='The workshop couldn’t load. You can still browse every project in the lightweight site.';starting=false;button.disabled=false;console.warn('Workshop unavailable',error);}
+ }catch(error){showEntryAgain('The workshop couldn’t load. You can still browse every project in the lightweight site.');starting=false;button.disabled=false;console.warn('Workshop unavailable',error);}
 }
-button.addEventListener('click',startWorkshop);
+// Fall back to the welcome screen, with the reason in its note. If the visitor is still reading the card,
+// the card stays exactly where it is (no text jumps) and only its status line and button change.
+function showEntryAgain(note){
+ clearInterval(meterTimer);meterTimer=0;root.classList.remove('autostart');document.body.classList.remove('workshop-started');
+ if(cardOpen()){root.classList.add('card-failed');status.textContent=note;return;}
+ root.classList.remove('card-first');entry.classList.remove('leaving');entry.hidden=false;document.getElementById('entry-note').textContent=note;
+}
+// Called by the loading sketch once it has faded into the ready room.
+function roomRevealed(){
+ roomReady=true;clearInterval(meterTimer);meterTimer=0;
+ if(cardOpen()){
+  // The visitor is still reading: nothing moves under the text, the card just says the room is ready.
+  // The coach and the monitor boot wait (window.__load's promise) until they step in.
+  meter?.parentElement.classList.add('ready');button.classList.add('ready');
+  status.textContent='The workshop is ready. Step in whenever you like.';
+  return;
+ }
+ window.__load._resolve?.();
+ // After the card, keep keyboard focus somewhere useful instead of on the now-hidden card or loader.
+ const a=document.activeElement;if(cardFirst&&(!a||a===document.body||entry.contains(a)||document.getElementById('loading').contains(a)))
+  document.querySelector('.room-nav [data-view="room"]')?.focus({preventScroll:true});
+}
+// Stepping in: the card slides away. If the room is still loading, the sketch carries on finishing in full view.
+function dismissCard(){
+ if(!cardOpen()||entry.classList.contains('leaving'))return;
+ entry.classList.add('leaving');
+ const done=()=>{root.classList.remove('card-open');entry.hidden=true;entry.classList.remove('leaving');clearInterval(meterTimer);meterTimer=0;
+  if(roomReady)roomRevealed();else document.querySelector('#loading .loading-alternative')?.focus({preventScroll:true});};
+ calmCard?done():setTimeout(done,220);
+}
+button.addEventListener('click',()=>{if(cardOpen()){startWorkshop();dismissCard();}else startWorkshop();});
+// The room reports its own failure (for example no WebGL) in the loader's message. Rather than leave the
+// visitor on an unfinished sketch, bring the welcome screen back with the lightweight site as the way on.
+{const message=document.getElementById('load-message');if(message)new MutationObserver(()=>{
+ if(!/could not load/i.test(message.textContent)||!document.getElementById('computer').hidden)return;
+ showEntryAgain('The 3D workshop couldn’t start in this browser. You can still browse every project in the lightweight site.');button.hidden=true;
+}).observe(message,{childList:true,characterData:true,subtree:true});}
 const connection=navigator.connection;
 if(connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType))document.getElementById('entry-note').textContent='On a slow connection? Browse projects to keep downloads small. Photos are optional.';
 const explicit3D=new URLSearchParams(location.search).get('mode')==='3d';
@@ -154,4 +197,10 @@ const loaderPreview=new URLSearchParams(location.search).has('loader-preview');
 if(loaderPreview&&new URLSearchParams(location.search).get('loader-preview')==='complete'){document.body.classList.add('workshop-started');entry.hidden=true;window.__load.target=()=>1;window.__load.shown=1;}
 else if(loaderPreview){document.body.classList.add('workshop-started');entry.hidden=true;const t0=performance.now();const steps=[['css',.02],['data',.06],['code',.18],['room',.9],['setup',1]];let last=0;const run=()=>{const k=(performance.now()-t0)/12000;for(const [step,end] of steps){const start=last;last=end;window.__load.set(step,Math.max(0,Math.min(1,(k-start)/(end-start))));}last=0;if(k<1)requestAnimationFrame(run);else setTimeout(()=>location.reload(),2500);};run();}
 const saveData=connection?.saveData||['slow-2g','2g'].includes(connection?.effectiveType);
-if(!loaderPreview&&(explicit3D||(document.body.dataset.defaultView==='workshop'&&!saveData)))startWorkshop();
+if(!loaderPreview&&(explicit3D||(document.body.dataset.defaultView==='workshop'&&!saveData))){
+ // With the card up, the room's downloads and parsing start once the page has loaded and the main thread
+ // is idle, so they never compete with painting the card or with the visitor's first click.
+ if(cardFirst){const kick=()=>'requestIdleCallback' in window?requestIdleCallback(startWorkshop,{timeout:700}):setTimeout(startWorkshop,50);
+  document.readyState==='complete'?kick():addEventListener('load',kick,{once:true});}
+ else startWorkshop();
+}

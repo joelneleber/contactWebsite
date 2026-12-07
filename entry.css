@@ -34,3 +34,32 @@ html.autostart #entry{display:none!important}
 html.autostart body:not(.workshop-started)>#loading.loader{display:flex!important}
 #loading.loader .howto{margin:.2em 0 0;font:.62em/1.4 ui-monospace,monospace;color:#c9b88f;letter-spacing:.02em}
 #loading.loader .howto .narrow{display:none}@media(max-width:900px){#loading.loader .howto .wide{display:none}#loading.loader .howto .narrow{display:inline}}
+
+/* Welcome card. Every element sizes itself so the room's stylesheet (box-sizing, body margin,
+   inherited link and button colours) changes nothing when it arrives mid-read. */
+#entry,#entry *{box-sizing:border-box}
+.entry-hire{font-size:15px}.entry-hire a{color:#e4c68f;white-space:nowrap}
+.entry-meter,#entry-status{display:none}
+
+/* Card first: the welcome card is painted from static HTML on the first frame, and the loading
+   sketch (then the room) draws in around it. It stays until the visitor chooses to step in. */
+html.card-open #entry{display:flex!important;align-items:center;inset:0 auto 0 0;width:min(560px,100%);padding:clamp(16px,4vh,48px) 0 clamp(16px,4vh,48px) clamp(16px,4vw,56px);background:none;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+html.card-open .entry-inner{pointer-events:auto;width:100%;padding:30px 34px 26px;border-radius:18px;background:#0e1713eb;border:1px solid #e9d6a830;box-shadow:0 30px 70px -24px #000d,inset 0 1px 0 #ffffff0d}
+html.card-open .entry-inner h1{font-size:clamp(30px,3.3vw,44px);margin:12px 0 14px}
+html.card-open .entry-inner p{margin:0 0 12px}
+html.card-open .entry-choices{margin:22px 0 10px;gap:8px 18px}
+html.card-open .entry-choices button{padding:15px 22px;font-size:16px;transition:box-shadow .3s ease,background .3s ease}
+html.card-open .entry-choices button.ready{box-shadow:0 0 0 3px #edc88455,0 8px 24px -8px #edc884aa}
+html.card-open #entry-note{display:none}
+html.card-open .entry-meter{display:block;height:2px;margin:4px 0 8px;border-radius:2px;background:#e9d6a81f;overflow:hidden}
+html.card-open #entry-meter{display:block;height:100%;width:100%;background:#e4c68f;transform:scaleX(0);transform-origin:left;transition:transform .4s linear}
+html.card-open .entry-meter.ready,html.card-failed .entry-meter{visibility:hidden}
+html.card-failed body{background:radial-gradient(ellipse at 75% 20%,#294536,#111e19)}
+html.card-open #entry-status{display:block;margin:0;font:13px/1.5 system-ui,sans-serif;color:#acbba9}
+html.card-open .entry-contact{margin-top:14px}
+#entry.leaving{opacity:0;transform:translateX(-12px)}
+/* While the card is up, the room is scenery: its controls stay out of sight and out of the tab order. */
+html.card-open body>:not(#entry):not(#loading):not(#world):not(.room-shade):not(script):not(noscript){visibility:hidden!important}
+html.card-open #world{pointer-events:none}
+html.card-open #loading .loading-alternative{visibility:hidden}
+@media(prefers-reduced-motion:reduce){html.card-open #entry,html.card-open #entry-meter,html.card-open .entry-choices button{transition:none}#entry.leaving{transform:none}}

@@ -43,23 +43,35 @@ html.autostart body:not(.workshop-started)>#loading.loader{display:flex!importan
 
 /* Card first: the welcome card is painted from static HTML on the first frame, and the loading
    sketch (then the room) draws in around it. It stays until the visitor chooses to step in. */
-html.card-open #entry{display:flex!important;align-items:center;inset:0 auto 0 0;width:min(560px,100%);padding:clamp(16px,4vh,48px) 0 clamp(16px,4vh,48px) clamp(16px,4vw,56px);background:none;pointer-events:none;transition:opacity .22s ease,transform .22s ease}
-html.card-open .entry-inner{pointer-events:auto;width:100%;padding:30px 34px 26px;border-radius:18px;background:#0e1713eb;border:1px solid #e9d6a830;box-shadow:0 30px 70px -24px #000d,inset 0 1px 0 #ffffff0d}
-html.card-open .entry-inner h1{font-size:clamp(30px,3.3vw,44px);margin:12px 0 14px}
-html.card-open .entry-inner p{margin:0 0 12px}
-html.card-open .entry-choices{margin:22px 0 10px;gap:8px 18px}
-html.card-open .entry-choices button{padding:15px 22px;font-size:16px;transition:box-shadow .3s ease,background .3s ease}
-html.card-open .entry-choices button.ready{box-shadow:0 0 0 3px #edc88455,0 8px 24px -8px #edc884aa}
+html.card-open #entry{display:flex!important;inset:0;width:auto;padding:clamp(16px,4vh,48px) 16px;background:radial-gradient(ellipse 620px 520px at 50% 50%,#0b120fd9,#0b120f00 72%);pointer-events:none;transition:opacity .22s ease,transform .22s ease}
+/* Centred in both directions; margin:auto (not align-items) keeps the top reachable when a short window scrolls. */
+html.card-open .entry-inner{position:relative;pointer-events:auto;margin:auto;width:min(520px,100%);max-width:none;padding:40px 40px 26px;text-align:center;border-radius:22px;background:linear-gradient(180deg,#16241df2,#0d1612f5);border:1px solid #e9d6a82b;box-shadow:0 40px 90px -30px #000,0 0 0 1px #0006,inset 0 1px 0 #ffffff12;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.card-open .entry-inner::before{content:"";position:absolute;left:50%;top:-1px;width:96px;height:2px;transform:translateX(-50%);border-radius:2px;background:linear-gradient(90deg,#e4c68f00,#e4c68f,#e4c68f00)}
+html.card-open .entry-inner .eyebrow{margin:0;max-width:none;font:11px monospace;letter-spacing:.3em;text-indent:.3em;color:#e4c68f}
+html.card-open .entry-inner h1{font-size:clamp(32px,3.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:14px 0 16px;text-wrap:balance}
+html.card-open .entry-inner p{margin:0 auto;max-width:40ch;line-height:1.6;color:#cbd5c8;text-wrap:pretty}
+html.card-open .entry-inner .entry-hire{margin-top:18px;padding-top:16px;max-width:none;border-top:1px solid #e9d6a81f;font-size:14px;color:#a3b2a0}
+html.card-open .entry-hire a{text-underline-offset:3px;text-decoration-color:#e4c68f66}
+html.card-open .entry-hire a:hover,html.card-open .entry-contact:hover{text-decoration-color:currentColor}
+html.card-open .entry-choices{flex-direction:column;align-items:center;margin:24px 0 20px;gap:12px}
+html.card-open .entry-choices button{width:min(320px,100%);padding:16px 22px;font-size:16px;border-radius:12px;border-color:transparent;box-shadow:0 10px 26px -12px #edc884b0;transition:box-shadow .3s ease,background .3s ease,transform .15s ease}
+html.card-open .entry-choices button:hover{background:#fbf0d6;transform:translateY(-1px)}
+html.card-open .entry-choices button:active{transform:none}
+html.card-open .entry-choices button.ready{box-shadow:0 0 0 3px #edc88455,0 10px 28px -8px #edc884aa}
+html.card-open .entry-choices a.entry-secondary{padding:4px 0;font-size:13.5px;color:#a9b8a6;text-underline-offset:3px;text-decoration-color:#a9b8a666}
+html.card-open .entry-choices a.entry-secondary:hover{color:#f3e6c7}
 html.card-open #entry-note{display:none}
-html.card-open .entry-meter{display:block;height:2px;margin:4px 0 8px;border-radius:2px;background:#e9d6a81f;overflow:hidden}
+html.card-open .entry-meter{display:block;height:2px;width:min(320px,100%);margin:0 auto 10px;border-radius:2px;background:#e9d6a81f;overflow:hidden}
 html.card-open #entry-meter{display:block;height:100%;width:100%;background:#e4c68f;transform:scaleX(0);transform-origin:left;transition:transform .4s linear}
 html.card-open .entry-meter.ready,html.card-failed .entry-meter{visibility:hidden}
 html.card-failed body{background:radial-gradient(ellipse at 75% 20%,#294536,#111e19)}
-html.card-open #entry-status{display:block;margin:0;font:13px/1.5 system-ui,sans-serif;color:#acbba9}
-html.card-open .entry-contact{margin-top:14px}
-#entry.leaving{opacity:0;transform:translateX(-12px)}
+html.card-open .entry-inner #entry-status{display:block;margin:0 auto;max-width:none;font:12.5px/1.5 system-ui,sans-serif;color:#8f9e8c}
+html.card-open .entry-contact{margin-top:16px;font-size:14px;text-underline-offset:3px;text-decoration-color:#e4c68f66}
+#entry.leaving{opacity:0;transform:translateY(8px) scale(.985)}
+@media(max-height:640px){html.card-open .entry-inner{padding:26px 32px 20px}html.card-open .entry-inner h1{font-size:30px;margin:10px 0 12px}html.card-open .entry-inner .entry-hire{margin-top:12px;padding-top:12px}html.card-open .entry-choices{margin:16px 0 14px;gap:8px}html.card-open .entry-choices button{padding:13px 22px}html.card-open .entry-contact{margin-top:10px}}
+@media(max-width:480px){html.card-open .entry-inner{padding:30px 22px 22px;border-radius:18px}}
 /* While the card is up, the room is scenery: its controls stay out of sight and out of the tab order. */
 html.card-open body>:not(#entry):not(#loading):not(#world):not(.room-shade):not(script):not(noscript){visibility:hidden!important}
 html.card-open #world{pointer-events:none}
 html.card-open #loading .loading-alternative{visibility:hidden}
-@media(prefers-reduced-motion:reduce){html.card-open #entry,html.card-open #entry-meter,html.card-open .entry-choices button{transition:none}#entry.leaving{transform:none}}
+@media(prefers-reduced-motion:reduce){html.card-open #entry,html.card-open #entry-meter,html.card-open .entry-choices button{transition:none}html.card-open .entry-choices button:hover{transform:none}#entry.leaving{transform:none}}

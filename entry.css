@@ -38,7 +38,7 @@ html.autostart body:not(.workshop-started)>#loading.loader{display:flex!importan
 /* Welcome card. Every element sizes itself so the room's stylesheet (box-sizing, body margin,
    inherited link and button colours) changes nothing when it arrives mid-read. */
 #entry,#entry *{box-sizing:border-box}
-.entry-hire{font-size:15px}.entry-hire a{color:#e4c68f;white-space:nowrap}
+.entry-links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:24px;font-size:14px}.entry-links a{color:#e4c68f;white-space:nowrap}
 .entry-meter,#entry-status{display:none}
 
 /* Card first: the welcome card is painted from static HTML on the first frame, and the loading
@@ -49,11 +49,8 @@ html.card-open .entry-inner{position:relative;pointer-events:auto;margin:auto;wi
 html.card-open .entry-inner::before{content:"";position:absolute;left:50%;top:-1px;width:96px;height:2px;transform:translateX(-50%);border-radius:2px;background:linear-gradient(90deg,#e4c68f00,#e4c68f,#e4c68f00)}
 html.card-open .entry-inner .eyebrow{margin:0;max-width:none;font:11px monospace;letter-spacing:.3em;text-indent:.3em;color:#e4c68f}
 html.card-open .entry-inner h1{font-size:clamp(32px,3.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:14px 0 16px;text-wrap:balance}
-html.card-open .entry-inner p{margin:0 auto;max-width:40ch;line-height:1.6;color:#cbd5c8;text-wrap:pretty}
-html.card-open .entry-inner .entry-hire{margin-top:18px;padding-top:16px;max-width:none;border-top:1px solid #e9d6a81f;font-size:14px;color:#a3b2a0}
-html.card-open .entry-hire a{text-underline-offset:3px;text-decoration-color:#e4c68f66}
-html.card-open .entry-hire a:hover,html.card-open .entry-contact:hover{text-decoration-color:currentColor}
-html.card-open .entry-choices{flex-direction:column;align-items:center;margin:24px 0 20px;gap:12px}
+html.card-open .entry-inner p{margin:0 auto;max-width:42ch;line-height:1.6;color:#cbd5c8;text-wrap:pretty}
+html.card-open .entry-choices{flex-direction:column;align-items:center;margin:26px 0 22px;gap:12px}
 html.card-open .entry-choices button{width:min(320px,100%);padding:16px 22px;font-size:16px;border-radius:12px;border-color:transparent;box-shadow:0 10px 26px -12px #edc884b0;transition:box-shadow .3s ease,background .3s ease,transform .15s ease}
 html.card-open .entry-choices button:hover{background:#fbf0d6;transform:translateY(-1px)}
 html.card-open .entry-choices button:active{transform:none}
@@ -66,9 +63,11 @@ html.card-open #entry-meter{display:block;height:100%;width:100%;background:#e4c
 html.card-open .entry-meter.ready,html.card-failed .entry-meter{visibility:hidden}
 html.card-failed body{background:radial-gradient(ellipse at 75% 20%,#294536,#111e19)}
 html.card-open .entry-inner #entry-status{display:block;margin:0 auto;max-width:none;font:12.5px/1.5 system-ui,sans-serif;color:#8f9e8c}
-html.card-open .entry-contact{margin-top:16px;font-size:14px;text-underline-offset:3px;text-decoration-color:#e4c68f66}
+html.card-open .entry-links{justify-content:center;margin-top:14px;font-size:13px}
+html.card-open .entry-links a{color:#a9b8a6;text-underline-offset:3px;text-decoration-color:#a9b8a666}
+html.card-open .entry-links a:hover{color:#e4c68f;text-decoration-color:currentColor}
 #entry.leaving{opacity:0;transform:translateY(8px) scale(.985)}
-@media(max-height:640px){html.card-open .entry-inner{padding:26px 32px 20px}html.card-open .entry-inner h1{font-size:30px;margin:10px 0 12px}html.card-open .entry-inner .entry-hire{margin-top:12px;padding-top:12px}html.card-open .entry-choices{margin:16px 0 14px;gap:8px}html.card-open .entry-choices button{padding:13px 22px}html.card-open .entry-contact{margin-top:10px}}
+@media(max-height:640px){html.card-open .entry-inner{padding:26px 32px 20px}html.card-open .entry-inner h1{font-size:30px;margin:10px 0 12px}html.card-open .entry-choices{margin:16px 0 14px;gap:8px}html.card-open .entry-choices button{padding:13px 22px}html.card-open .entry-links{margin-top:10px}}
 @media(max-width:480px){html.card-open .entry-inner{padding:30px 22px 22px;border-radius:18px}}
 /* While the card is up, the room is scenery: its controls stay out of sight and out of the tab order. */
 html.card-open body>:not(#entry):not(#loading):not(#world):not(.room-shade):not(script):not(noscript){visibility:hidden!important}

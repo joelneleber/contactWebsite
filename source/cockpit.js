@@ -174,7 +174,7 @@ function addChapterNav(host,article,selector,{top=0}={}){
  update();}
 function closeReader(){document.body.classList.remove('reading');$('#zone-panel').classList.remove('project-focus');}
 $('#zone-content').onclick=e=>{const b=e.target.closest('[data-zone-project]');if(b){openProject(b.dataset.zoneProject);return;}if(e.target.closest('.reader-close')){$('.panel-close').click();return;}if(e.target.closest('.zone-back'))sheetMotion($('#zone-panel'),true).then(()=>zonePanel(state.view));};
-$('.panel-close').onclick=async()=>{await sheetMotion($('#zone-panel'),true);closeReader();if(state.view==='book'){$('#zone-panel').hidden=true;$('#zone-panel').classList.remove('project-focus');const ui=$('#book-ui');if(ui)ui.hidden=false;}else go(['sign','lamp','cnc'].includes(state.view)?'wood':['scope','printer','books'].includes(state.view)?'lab':'room');};
+$('.panel-close').onclick=async()=>{await sheetMotion($('#zone-panel'),true);closeReader();if(state.view==='book'){$('#zone-panel').hidden=true;$('#zone-panel').classList.remove('project-focus');const ui=$('#book-ui');if(ui)ui.hidden=false;}else go(parentView(state.view));};
 // Native scene coordinates are converted from Blender (X,Y,Z) to glTF (X,Z,-Y).
 
 // GitHub Pages gzips the model, so the response's Content-Length is the compressed size while
@@ -212,7 +212,7 @@ function layoutDesktop(){
 }
 
 function updateViewUI(){
- $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view||(['book','cnc','lamp','sign'].includes(state.view)&&b.dataset.view==='wood')||(['scope','printer','books'].includes(state.view)&&b.dataset.view==='lab')));$('#location').textContent=views[state.view].label;
+ $$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===state.view||(['book','cnc','lamp','sign'].includes(state.view)&&b.dataset.view==='wood')||(['scope','printer','books','rack'].includes(state.view)&&b.dataset.view==='lab')));$('#location').textContent=views[state.view].label;
  $('#hint').textContent=state.view==='computer'?'Explore the software · back to workshop at the top left':'Choose a workstation button to explore';
  $('#markers').hidden=!state.ready;document.body.dataset.view=state.view;$('#welcome').hidden=state.view!=='room';
 }

@@ -1,6 +1,6 @@
 import {orderSketch} from './source/sketch-order.js?v=descending';
 import {outsidePolygon} from './source/sketch-occlusion.js';
-import {views,viewPose} from './source/cockpit-views.js?v=refresh-20261231';
+import {views,viewPose} from './source/cockpit-views.js?v=refresh-20261231b';
 // Card first: let the static welcome card reach the screen before any sketch or room work runs.
 const cardFirst=document.documentElement.classList.contains('card-first');
 if(cardFirst)await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
@@ -141,7 +141,7 @@ const root=document.documentElement,status=document.getElementById('entry-status
 const calmCard=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let starting=false,roomReady=false,meterTimer=0;
 const cardOpen=()=>root.classList.contains('card-open');
-const VERSION='refresh-20261231';
+const VERSION='refresh-20261231b';
 function preloadRoom(){
  const add=(rel,href,as,cors,priority)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(as)l.as=as;if(cors)l.crossOrigin='anonymous';if(priority)l.fetchPriority=priority;document.head.append(l);};
  add('modulepreload','./cockpit.bundle.js?v='+VERSION);

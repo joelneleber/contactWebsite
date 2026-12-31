@@ -60,4 +60,4 @@ export function routePath(from,fromTarget,pivot,to,toTarget,k){
  return {p,t:aim(p,{p:from,t:fromTarget},{p:to,t:toTarget},e),e};
 }
 
-export const parentView=view=>({sign:"wood",lamp:"wood",cnc:"wood",book:"wood",scope:"lab",printer:"lab",books:"lab",rack:"room"}[view]||"room");
+export const parentView=view=>({sign:"wood",lamp:"wood",cnc:"wood",book:"wood",scope:"lab",printer:"lab",books:"lab",rack:"lab"}[view]||"room");

@@ -5,7 +5,7 @@ export function addOutdoors(scene){
  // Two native-resolution crops replace the full 8192x4096 GPU texture.
  for(const [name,start,end,bottom] of [['rear',.30,.65,.72],['side',.65,.95,.78]]){
   let done;const ready=new Promise(resolve=>{done=resolve;});(window.__roomPending ||= []).push(ready);
-  const map=new THREE.TextureLoader().load(`assets/cockpit/forest-window-${name}.webp`,done,undefined,done);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=2;
+  const map=new THREE.TextureLoader().load(`assets/cockpit/forest-window-${name}.webp?v=2`,done,undefined,done);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=2;
   const geometry=new THREE.SphereGeometry(45,40,18,start*Math.PI*2,(end-start)*Math.PI*2,.28*Math.PI,(bottom-.28)*Math.PI);
   const material=new THREE.MeshBasicMaterial({map,side:THREE.BackSide,color:'#dce4de'});
   material.onBeforeCompile=shader=>{shader.uniforms.breeze=breeze;shader.fragmentShader='uniform float breeze;\n'+shader.fragmentShader;shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )','texture2D( map, vMapUv + vec2(sin(breeze*.65 + vMapUv.y*13.)*.0012 * smoothstep(.45,.85,vMapUv.y) * sin(vMapUv.x*3.14159),0.) )') + '\ndiffuseColor.rgb=mix(pow(max(diffuseColor.rgb,vec3(0.)),vec3(.76)),vec3(.18,.25,.23),.12)*' + (name==='rear'?'0.62':'0.82') + ';');};

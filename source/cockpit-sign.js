@@ -121,5 +121,5 @@ export function addWeddingSign(scene){
   for(const t of [photoT,colorT,panelT,lettersT,bumpT])t.needsUpdate=true;
   refreshShadows=true;window.__stage?.('sign-done');signReady();
  };
- img.src='assets/sign-process-8.jpg';
+ img.src='assets/cockpit/sign-face.webp';
 }

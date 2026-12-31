@@ -74,3 +74,25 @@ html.card-open body>:not(#entry):not(#loading):not(#world):not(.room-shade):not(
 html.card-open #world{pointer-events:none}
 html.card-open #loading .loading-alternative{visibility:hidden}
 @media(prefers-reduced-motion:reduce){html.card-open #entry,html.card-open #entry-meter,html.card-open .entry-choices button{transition:none}html.card-open .entry-choices button:hover{transform:none}#entry.leaving{transform:none}}
+
+/* Same surface, type and accent as the room controls (tokens repeat here: this file paints first). */
+:root{--ui-bg:#151817;--ui-raise:#232827;--ui-line:#ffffff1c;--ui-ink:#f2f0ea;--ui-dim:#aeb4ae;--ui-accent:#ffb454;--ui-on-accent:#20170a;--ui-radius:8px;--ui-font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#entry{background:var(--ui-bg);color:var(--ui-ink);font-family:var(--ui-font)}
+#entry .entry-inner h1{font-family:var(--ui-font);font-weight:600;letter-spacing:-.022em}
+#entry .entry-choices button{border:0;border-radius:var(--ui-radius);background:var(--ui-accent);color:var(--ui-on-accent);font-family:var(--ui-font);box-shadow:none}
+#entry .entry-choices button:hover{background:#ffc67d;transform:none}
+html.card-open .entry-inner{width:min(460px,100%);padding:32px;text-align:left;border:0;border-radius:14px;background:var(--ui-bg);box-shadow:0 30px 80px #000b;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.card-open .entry-inner::before{display:none}
+html.card-open .entry-inner h1{margin:0 0 12px;font-size:clamp(30px,3vw,38px)}
+html.card-open .entry-inner p{margin:0;color:var(--ui-dim)}
+html.card-open .entry-choices{flex-direction:row;align-items:center;gap:20px;margin:24px 0}
+html.card-open .entry-choices button{width:auto;padding:14px 22px}
+html.card-open .entry-choices button.ready{box-shadow:none}
+html.card-open .entry-choices a.entry-secondary{color:var(--ui-ink);font-size:15px}
+html.card-open .entry-meter{width:100%;margin:0 0 10px;background:var(--ui-line)}html.card-open #entry-meter{background:var(--ui-accent)}
+html.card-open .entry-inner #entry-status{color:var(--ui-dim);font:14px/1.5 var(--ui-font)}
+html.card-open .entry-links{justify-content:flex-start;margin-top:16px;padding-top:16px;border-top:1px solid var(--ui-line);font-size:14px}
+html.card-open .entry-links a,html.card-open .entry-choices a:hover{color:var(--ui-ink)}html.card-open .entry-links a:hover{color:var(--ui-accent)}
+#loading.loader .loading-alternative{border-radius:var(--ui-radius);background:var(--ui-bg);color:var(--ui-ink)}
+#entry :is(a,button):focus-visible{outline:2px solid var(--ui-accent);outline-offset:3px}
+@media(max-width:480px){html.card-open .entry-inner{padding:24px}html.card-open .entry-choices{flex-wrap:wrap}}

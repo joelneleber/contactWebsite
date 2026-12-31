@@ -11,16 +11,11 @@
 <meta property="og:image" content="https://joelneleber.com/assets/joey-emily-wedding.webp">
 <meta property="og:type" content="profile">
 <style>
-:root{--bg:#0d1611;--panel:#14211b;--panel-2:#182720;--ink:#f3e8cf;--muted:#b4bfae;--faint:#8c998a;--brass:#dcbc7f;--brass-2:#f0cf8f;--line:#e4cf9c24;--paper:#f2e9d4;--paper-2:#e7dbc0;--paper-ink:#23302a;--paper-muted:#5f6a5c;--radius:18px}
+:root{--bg:#151817;--panel:#1c201f;--panel-2:#232827;--ink:#f2f0ea;--muted:#aeb4ae;--faint:#929a93;--brass:#ffb454;--brass-2:#ffc67d;--line:#ffffff1c;--paper:#f2e9d4;--paper-2:#e7dbc0;--paper-ink:#23302a;--paper-muted:#5f6a5c;--radius:18px}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;min-height:100vh;color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;
- background:
-  radial-gradient(ellipse 80% 60% at 30% 20%,#1f3328 0%,transparent 70%),
-  radial-gradient(ellipse 70% 60% at 90% 90%,#2a2417 0%,transparent 70%),
-  repeating-linear-gradient(90deg,#e9d6a80a 0 1px,transparent 1px 48px),
-  repeating-linear-gradient(0deg,#e9d6a80a 0 1px,transparent 1px 48px),
-  var(--bg)}
+ background:var(--bg)}
 a{color:inherit}
 .skip{position:absolute;left:-999px;top:8px;background:var(--paper);color:var(--paper-ink);padding:8px 12px;border-radius:8px}.skip:focus{left:12px;z-index:9}
 :focus-visible{outline:2px solid var(--brass-2);outline-offset:3px;border-radius:6px}
@@ -153,15 +148,27 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
 .email-line a{color:#354536;text-underline-offset:3px;font-size:clamp(10px,1vw,12px)}
 .email .ico{background:#354536;color:#f2e9d4}
 @media(prefers-reduced-motion:reduce){.face{transition:none}}
+/* Controls match the rest of the site; the business card stays paper. */
+.eyebrow{font:500 15px/1.4 system-ui,sans-serif;letter-spacing:0;text-transform:none}
+.intro h2{font:600 clamp(32px,3.6vw,46px)/1.08 system-ui,sans-serif;letter-spacing:-.022em;color:var(--ink)}
+.txt strong,.tile strong{font:600 17px/1.35 system-ui,sans-serif;color:var(--ink)}
+.brand{font:600 17px/1 system-ui,sans-serif;color:var(--ink);letter-spacing:0}
+.btn{border:0;border-radius:8px}.btn-primary,.btn-primary:hover{background:var(--brass);color:#20170a;box-shadow:none;transform:none}.btn-primary:hover{background:var(--brass-2)}
+.btn-ghost,.btn-ghost:hover{background:var(--panel-2)}.btn-ghost:hover{color:var(--brass)}
+.panel{background:var(--panel-2);border:0;border-radius:14px;box-shadow:none}
+.tile,.tile:hover{background:var(--panel-2);border:0;transform:none}.tile:hover strong,.link:hover strong{color:var(--brass)}.tile .eyebrow,.arrow{display:none}
+.link{padding:10px 0}.row:hover{background:none}.ico,.email .ico,.li .ico{background:#ffffff0f;color:var(--ink);border:0;border-radius:8px}
+.reasons li{grid-template-columns:1fr}.reasons li i{display:none}
+.card-toggle{font:500 13px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;border:0;border-radius:8px}
 </style>
 <script>if(new URLSearchParams(location.search).has('embedded'))document.documentElement.classList.add('embedded');</script>
-<style>.embedded .topnav,.embedded footer,.embedded .more{display:none}.embedded body{background:#14211b}.embedded .wrap{padding-top:28px}.embedded .rise{animation:none}</style>
+<style>.embedded .topnav,.embedded footer,.embedded .more{display:none}.embedded body{background:var(--bg)}.embedded .wrap{padding-top:28px}.embedded .rise{animation:none}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to contact links</a>
 <div class="wrap">
   <nav class="topnav" aria-label="Site">
-    <a class="brand" href="index.html#room" aria-label="Joey Neleber, back to the workshop">jn</a>
+    <a class="brand" href="index.html#room" aria-label="Joey Neleber, back to the workshop">Joey Neleber</a>
     <div class="links">
       <a href="index.html#room">← Back to the workshop</a>
       <a href="portfolio.html">Browse the projects</a>
@@ -251,8 +258,8 @@ footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin
       </section>
 
       <section class="more rise d3" aria-label="More of the site">
-        <a class="tile" href="portfolio.html"><span class="eyebrow">Projects</span><strong>See what I’ve built →</strong><span>Every project, quick to browse</span></a>
-        <a class="tile" href="index.html#room"><span class="eyebrow">Workshop</span><strong>Back to the room →</strong><span>The interactive 3D workshop</span></a>
+        <a class="tile" href="portfolio.html"><span class="eyebrow">Projects</span><strong>See what I’ve built</strong><span>Every project, quick to browse</span></a>
+        <a class="tile" href="index.html#room"><span class="eyebrow">Workshop</span><strong>Back to the room</strong><span>The interactive 3D workshop</span></a>
       </section>
     </div>
   </main>

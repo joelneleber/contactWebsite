@@ -5,3 +5,6 @@
 .cover-avaron .cover-caption{display:none}
 .cover-hirebolt .browser-screen{height:190px;width:85%}
 @media(max-width:900px){.cover-hirebolt .browser-screen{height:150px}}
+.cover-orbit,.cover-category,.cover-caption{display:none}
+.cover-quickleaf{background:#26443a}.cover-quickleaf .browser-screen{border:0;transform:none;top:34px;height:auto;aspect-ratio:1120/584}
+.cover-homelab{background:#1d2120}.cover-homelab .browser-screen{inset:0;width:100%;height:100%;border:0;border-radius:0;transform:none;box-shadow:none}.cover-homelab .browser-screen img{object-position:center}

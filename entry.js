@@ -1,6 +1,6 @@
 import {orderSketch} from './source/sketch-order.js?v=descending';
 import {outsidePolygon} from './source/sketch-occlusion.js';
-import {views,viewPose} from './source/cockpit-views.js?v=back-level';
+import {views,viewPose} from './source/cockpit-views.js?v=refresh-20261231';
 // Card first: let the static welcome card reach the screen before any sketch or room work runs.
 const cardFirst=document.documentElement.classList.contains('card-first');
 if(cardFirst)await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
@@ -36,7 +36,7 @@ const BLUEPRINT='COcCaKsCAIACANAFAAAA/wEACrsCmAGnAgC6AQD4BAAAALkBAPcEAAAEZ5gBpwI
  const ctx=sketchWorker?null:canvas.getContext('2d');
  loading.dataset.sketchRenderer=sketchWorker?'worker':'main';
  let polys=null,monitorEnd=.08,screen=[],total=0,cache=null,cacheCtx=null,cachedUpTo=0,cachedLen=0,W=0,H=0,dpr=1,copyBox=null;
- function loadDetailedSketch(view){fetch('assets/cockpit/sketches/'+view+'.json?v=11').then(r=>{if(!r.ok)throw new Error('Sketch unavailable');return r.json();}).then(data=>{if(view!==loadingView||loading.hidden)return;loading.dataset.sketch='detailed';decodeBlueprint(data.packed,100);layout();draw(replayProgress??window.__load?.shown??0);}).catch(()=>{});}
+ function loadDetailedSketch(view){fetch('assets/cockpit/sketches/'+(view==='rack'?'lab':view)+'.json?v=11').then(r=>{if(!r.ok)throw new Error('Sketch unavailable');return r.json();}).then(data=>{if(view!==loadingView||loading.hidden)return;loading.dataset.sketch='detailed';decodeBlueprint(data.packed,100);layout();draw(replayProgress??window.__load?.shown??0);}).catch(()=>{});}
  // Decode the built-in blueprint (source/scripts/sketch-blueprint.py): per stroke a point count, then
  // zigzag varints in 2 cm units, first point absolute and the rest as deltas.
  function decodeBlueprint(packed,scale){try{const bytes=Uint8Array.from(atob(packed),c=>c.charCodeAt(0));let k=0;const next=()=>{let n=0,shift=0,b;do{b=bytes[k++];n+=(b&127)*2**shift;shift+=7;}while(b&128);return n%2?-(n+1)/2:n/2;};
@@ -112,7 +112,7 @@ const BLUEPRINT='COcCaKsCAIACANAFAAAA/wEACrsCmAGnAgC6AQD4BAAAALkBAPcEAAAEZ5gBpwI
  let finishing=false;const pace={last:0,start:0,speed:0,prevF:0,recent:0};
  window.__loadDone=()=>{if(finishing)return;finishing=true;window.__load.finish();
   let fading=false;const reveal=()=>{if(fading)return;fading=true;loading.dataset.completeBeforeFade=loading.dataset.sketchProgress;loading.classList.add('done');setTimeout(()=>{loading.hidden=true;sketchWorker?.terminate();loading.classList.remove('done');roomRevealed();},calm?0:280);};
-  if(sketchWorker){finishDrawing=reveal;sketchWorker.postMessage({type:'finish'});setTimeout(reveal,1500);}
+  if(sketchWorker){finishDrawing=reveal;sketchWorker.postMessage({type:'finish'});setTimeout(reveal,600);}
   else {draw(1);loading.dataset.sketchProgress='1.0000';reveal();}
  };
 
@@ -141,15 +141,29 @@ const root=document.documentElement,status=document.getElementById('entry-status
 const calmCard=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let starting=false,roomReady=false,meterTimer=0;
 const cardOpen=()=>root.classList.contains('card-open');
+const VERSION='refresh-20261231';
+function preloadRoom(){
+ const add=(rel,href,as,cors,priority)=>{const l=document.createElement('link');l.rel=rel;l.href=href;if(as)l.as=as;if(cors)l.crossOrigin='anonymous';if(priority)l.fetchPriority=priority;document.head.append(l);};
+ add('modulepreload','./cockpit.bundle.js?v='+VERSION);
+ add('preload','assets/cockpit/command-center-warm.glb?v=1','fetch',true,'high');
+ add('preload','assets/cockpit/workshop-pets-fast.glb?v=11','fetch',true);
+ for(const src of ['forest-window-rear.webp?v=2','forest-window-side.webp?v=2','walnut-grain.webp'])add('preload','assets/cockpit/'+src,'image',true,'low');
+ add('preload','assets/cockpit/sign-face.webp','image');
+}
 async function startWorkshop(){
  if(starting)return;starting=true;if(!cardFirst)button.disabled=true;root.classList.remove('card-failed');
  document.body.classList.add('workshop-started');if(!cardOpen())entry.hidden=true;
  if(cardOpen()&&meter&&!meterTimer)meterTimer=setInterval(()=>{meter.style.transform=`scaleX(${Math.max(.02,window.__load?.shown||0)})`;},250);
  try{
-  const css=document.createElement('link');css.rel='stylesheet';css.href='cockpit.css?v=warm-20261102-complete-sketch';document.head.append(css);
-  await new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;});window.__load?.set('css',1);
-  {const list=['projects.js','portfolio-stories.js?v=8','deep-case-data.js?v=20'];let done=0;for(const src of list){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s);});window.__load?.set('data',++done/list.length);}}
-  await import('./cockpit.bundle.js?v=warm-20261102-complete-sketch');window.__load?.set('code',1);
+  // Everything downloads side by side; only execution stays in order. The room model and its
+  // textures start here too, instead of waiting for the 3D code to ask for them.
+  preloadRoom();
+  const css=document.createElement('link');css.rel='stylesheet';css.href='cockpit.css?v='+VERSION;
+  const cssReady=new Promise((resolve,reject)=>{css.onload=resolve;css.onerror=reject;});document.head.append(css);
+  const list=['projects.js','portfolio-stories.js','deep-case-data.js'];let done=0;
+  const dataReady=Promise.all(list.map(src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.async=false;s.src=src+'?v='+VERSION;s.onload=()=>{window.__load?.set('data',++done/list.length);resolve();};s.onerror=reject;document.head.append(s);})));
+  await Promise.all([cssReady.then(()=>window.__load?.set('css',1)),dataReady]);
+  await import('./cockpit.bundle.js?v='+VERSION);window.__load?.set('code',1);
  }catch(error){showEntryAgain('The workshop couldn’t load. You can still browse every project in the lightweight site.');starting=false;button.disabled=false;console.warn('Workshop unavailable',error);}
 }
 // Fall back to the welcome screen, with the reason in its note. If the visitor is still reading the card,
@@ -166,7 +180,7 @@ function roomRevealed(){
   // The visitor is still reading: nothing moves under the text, the card just says the room is ready.
   // The coach and the monitor boot wait (window.__load's promise) until they step in.
   meter?.parentElement.classList.add('ready');button.classList.add('ready');
-  status.textContent='The workshop is ready. Step in whenever you like.';
+  status.textContent='The room is ready.';
   return;
  }
  window.__load._resolve?.();

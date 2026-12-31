@@ -8,6 +8,7 @@ export const views={
  computer:{p:[0,2.02,.0],t:[0,2.02,-1.548],label:'SOFTWARE PROJECTS / open a program to explore it'},
  wood:{p:[1.0,2.8,1.4],t:[-2.7,1.45,1.4],label:'WOODSHOP / CNC, craft, and things made by hand'},
  lab:{p:[-1.0,2.8,1.4],t:[2.7,1.45,1.4],label:'ELECTRONICS LAB / from board to bench'},
+ rack:{p:[1.55,2.02,1.52],t:[3.43,1.80,1.64],label:'HOME LAB / local models and the machines that run them'},
  printer:{p:[1.1,2.35,4.1],t:[3.05,1.65,3.1],label:'3D PRINTER / ideas into objects'},
  lamp:{p:[-1.7,1.95,1.7],t:[-3.13,1.4,.35],label:'THE LAMP / a wedding gift'}
 };
@@ -24,7 +25,7 @@ export function viewPose(view,w,h){
  else if(portrait&&view!=='computer')scale(({book:1.75,cnc:1.3})[view]||1.08);
  else if(mobile&&view!=='computer'){scale(view==='room'?1.3:view==='book'?1.35:['wood','lab'].includes(view)?1.12:1.4);if(view!=='room'&&view!=='book')t[1]-=.35;}
  p[0]=Math.min(3.3,Math.max(-3.25,p[0]));p[2]=Math.min(p[2],["room","wood","lab"].includes(view)?6.1:7.6);p[1]=Math.min(p[1],3.6);
- const offY=phone&&!phoneViews[view]&&!['computer','book'].includes(view)?h*.26:0,offX=!mobile&&['sign','lamp','cnc','scope','printer','books'].includes(view)?w*.23:0;
+ const offY=phone&&!phoneViews[view]&&!['computer','book'].includes(view)?h*.26:0,offX=!mobile&&['sign','lamp','cnc','scope','printer','books','rack'].includes(view)?w*.23:0;
  return {p,t,fov,offX,offY};
 }
 // Interpolate yaw and pitch separately to preserve an upright horizon, including overhead views.
@@ -59,4 +60,4 @@ export function routePath(from,fromTarget,pivot,to,toTarget,k){
  return {p,t:aim(p,{p:from,t:fromTarget},{p:to,t:toTarget},e),e};
 }
 
-export const parentView=view=>({sign:"wood",lamp:"wood",cnc:"wood",book:"wood",scope:"lab",printer:"lab",books:"lab"}[view]||"room");
+export const parentView=view=>({sign:"wood",lamp:"wood",cnc:"wood",book:"wood",scope:"lab",printer:"lab",books:"lab",rack:"room"}[view]||"room");

@@ -18,3 +18,5 @@ s,n=re.subn(r'ROOM_MODEL_BYTES=\d+',f'ROOM_MODEL_BYTES={size}',s);assert n==1
 p.write_text(s);print(f'Warm room model: {size:,} bytes')
 PY
 npx --yes esbuild@0.25.12 source/cockpit.js --bundle --minify --format=esm --alias:three=./source/vendor/three.module.js --outfile=cockpit.bundle.js
+# Only needed when someone opens the computer, so it stays out of the main bundle.
+npx --yes esbuild@0.25.12 source/vendor/html2canvas.esm.js --minify --format=esm --outfile=vendor/html2canvas.min.js

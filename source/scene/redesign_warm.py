@@ -24,7 +24,7 @@ OAK.name='Warm workshop walnut grain'
 OAK.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(.67,.49,.35,1)
 for node in OAK.node_tree.nodes:
  if node.type=='TEX_IMAGE' and node.image and '_diff' in node.image.name:
-  node.image.filepath_raw=str(ROOT.parent.parent/'assets'/'cockpit'/'walnut-grain.jpg')
+  node.image.filepath_raw=str(ROOT.parent.parent/'assets'/'cockpit'/'walnut-grain.webp')
   node.image.file_format='JPEG';node.image.save()
 
 def assign(o,m):

@@ -112,7 +112,7 @@
   // Same copy the 3D cockpit uses.
   const TITLES = {
     avaron: ['AVARON', 'Training software that connects athlete sessions, body visualization, and coaching.'],
-    hirebolt: ['Hiregrove', 'A job-search workspace for explainable matches and evidence-backed applications.'],
+    hirebolt: ['Rolegrove', 'A job-search workspace for explainable matches and evidence-backed applications.'],
     cockfights: ['Cockfights Online', 'A browser-playable 3D fighting game, from movement feel to multiplayer.'],
     leads: ['LeadsByMail', 'Turning aerial imagery into a pipeline for property visualization and printed mailers.'],
     amazon: ['Amazon Business Compare', 'Comparing offers and tracking prices with a collaborative monitoring dashboard.'],
